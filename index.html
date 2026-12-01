@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hede — One Employee, One Truth</title>
+<style>
+  :root{
+    --ink:#0F1A2A; --paper:#F7F5F1; --red:#C8102E; --steel:#6B7A8C;
+    --line:#DCD5C8; --good:#1F6B3F; --goodbg:#E8F3EC; --hot:#FBF1F2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.45}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:18px 26px 14px;border-bottom:2px solid var(--ink)}
+  .brand h1{margin:0;font-size:22px;letter-spacing:-.3px}
+  .brand p{margin:3px 0 0;color:var(--steel);font-size:12px}
+  .metrics{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .chip{border:1px solid var(--line);background:#fff;padding:6px 10px;border-radius:2px;font-size:11.5px}
+  .chip b{font-size:15px;color:var(--red);margin-right:4px}
+  .chip.ok b{color:var(--good)}
+  main{display:grid;grid-template-columns:390px 1fr;gap:0;height:calc(100% - 96px)}
+  .queue{border-right:1px solid var(--line);overflow:auto;padding:14px 12px}
+  .qlabel{font-size:10px;letter-spacing:1.6px;color:var(--steel);padding:0 4px 8px}
+  .card{border:1px solid var(--line);border-left:3px solid var(--red);background:#fff;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+  .card:hover{border-color:var(--steel)}
+  .card.active{border-left-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+  .card.staged{border-left-color:var(--good);background:var(--goodbg)}
+  .crow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .score{font-size:20px;font-weight:bold;color:var(--red);line-height:1}
+  .card.staged .score{color:var(--good)}
+  .ctitle{font-size:12.5px;font-weight:bold;margin:4px 0 2px;line-height:1.25}
+  .csys{font-size:10.5px;color:var(--steel)}
+  .detail{overflow:auto;padding:18px 26px 26px}
+  .dhead{display:flex;align-items:flex-start;gap:18px;border-bottom:1px solid var(--line);padding-bottom:12px}
+  .big{font-size:46px;font-weight:bold;line-height:.9;color:var(--red)}
+  .dt h2{margin:0 0 3px;font-size:19px;letter-spacing:-.2px}
+  .dt p{margin:0;color:var(--steel);font-size:12px}
+  .body{margin:0;font-size:13.5px;max-width:760px}
+  h3{font-size:10px;letter-spacing:1.6px;color:var(--steel);margin:18px 0 7px;font-weight:bold}
+  ul.ev{margin:0;padding-left:16px;max-width:780px}
+  ul.ev li{margin-bottom:4px;font-size:12.5px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{background:#fff;border:1px solid var(--line);padding:5px 9px;font-size:11.5px}
+  .chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .node{background:#fff;border:1px solid var(--line);border-top:2px solid var(--red);padding:6px 9px;font-size:11.5px;white-space:nowrap}
+  .arrow{color:var(--red);font-size:13px}
+  .fix{background:#EDE8DF;border-left:3px solid var(--red);padding:10px 13px;max-width:780px;font-size:13px}
+  .calc{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:#0F1A2A;color:#E8EDF4;padding:12px 14px;max-width:780px}
+  .calc label{display:block;font-size:9.5px;letter-spacing:1.2px;color:#8C9AAC;margin-bottom:3px}
+  .calc input{width:74px;background:#17263A;border:1px solid #3A4A61;color:#fff;padding:5px 6px;font:inherit;font-size:13px}
+  .calcout{font-size:20px;font-weight:bold;color:#fff;margin-left:8px}
+  .formula{max-width:780px;margin-top:6px;font-size:11px;color:var(--steel)}
+  .actions{display:flex;gap:10px;margin-top:16px;align-items:center}
+  button{font:inherit;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 16px;border-radius:2px}
+  button:hover{background:#1B2B42}
+  button.ghost{background:transparent;color:var(--ink)}
+  button:disabled{opacity:.45;cursor:default}
+  .audit{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+  .log{font-size:12px;color:var(--steel)}
+  .log div{padding:5px 0;border-bottom:1px dotted var(--line)}
+  .log b{color:var(--good)}
+  .foot{position:fixed;bottom:0;left:0;right:0;background:var(--ink);color:#8C9AAC;font-size:10.5px;padding:6px 26px;display:flex;justify-content:space-between}
+  .foot span:last-child{color:#C9D2DE}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Hede · One Employee, One Truth</h1>
+    <p>Read-only reconciliation · deterministic scoring · every correction approved by a steward</p>
+  </div>
+  <div class="metrics" id="metrics"></div>
+</header>
+
+<main>
+  <section class="queue">
+    <div class="qlabel">STEWARD QUEUE — RANKED BY IMPACT</div>
+    <div id="queue"></div>
+  </section>
+
+  <section class="detail" id="detail"></section>
+</main>
+
+<div class="foot">
+  <span id="dsline"></span>
+  <span>No network access · no write to any source system · <span id="selfcheck"></span></span>
+</div>
+
+<script>
+const DATA = {"generated": "2026-12-01", "dataset": "synthetic demo dataset (Hede), 5 employees, 5 planted defects", "counts": {"employees": 5, "payroll_rows": 6, "badges": 5, "lms": 5}, "findings": [{"rule": "R2_BADGE_ACTIVE_LEAVER", "key": "BDG-805", "title": "Terminated employee holds an active access pass", "detail": "Aisha Rahman left on 2026-03-14, yet BDG-805 is Active at HQ-DATA-CENTRE and last swiped on 2026-11-28.", "systems": "Core HR EK00105 / Badge BDG-805", "severity": 100, "confidence": 0.99, "method": "exact_id", "evidence": ["swipe after termination: 2026-11-28 > 2026-03-14"], "fix": "Revoke the pass and open an access review for the site.", "affected": "EK00105", "blast_radius": 1.0, "impact": 99, "downstream": ["badge_access", "acs_controller", "security_log", "identity_registry", "audit_trail"]}, {"rule": "R1_PAYROLL_ACTIVE_LEAVER", "key": "PAY-9905", "title": "Leaver is still active in payroll", "detail": "Aisha Rahman was terminated on 2026-03-14, but PAY-9905 is Active and still drawing AED 18500 a month.", "systems": "Core HR EK00105 / Payroll PAY-9905", "severity": 95, "confidence": 0.99, "method": "exact_id", "evidence": ["exact normalised name match ('aisha rahman')", "cost centre agrees (CC-OPS-12)", "last paid 2026-11-25"], "fix": "End the pay line and reconcile the WPS filing for the affected months.", "affected": "EK00105", "blast_radius": 1.04, "impact": 98, "downstream": ["pay_line", "sap_gl_posting", "wps_filing", "cost_allocation", "headcount_report", "accrual_ledger", "bank_file"]}, {"rule": "R3_ORPHAN_PAYEE", "key": "PAY-9999", "title": "Payee exists in payroll but not in Core HR", "detail": "PAY-9999 ('Rahman, A.') pays AED 9200 to an active IBAN, with no matching Core HR record.", "systems": "Payroll PAY-9999 / Core HR (absent)", "severity": 95, "confidence": 0.9, "method": "name_only", "evidence": ["no exact or partial identity match in Core HR", "IBAN AE070331…9999 active"], "fix": "Hold the payment and open an investigation into payee ownership.", "affected": "PAY-9999", "blast_radius": 1.0, "impact": 85, "downstream": ["pay_line", "iban_registry", "sap_gl_posting", "wps_filing", "audit_trail"]}, {"rule": "R4_INVALID_COST_CENTRE", "key": "CC-ENG-99_INVALID", "title": "Cost centre is not in the Finance dictionary", "detail": "'CC-ENG-99_INVALID' is flagged invalid, so the posting for PAY-4412 fails general-ledger allocation and the cost lands unallocated.", "systems": "Finance dictionary / Payroll PAY-4412", "severity": 70, "confidence": 0.98, "method": "name_dob", "evidence": ["finance dictionary marks CC-ENG-99_INVALID invalid", "still used by PAY-4412"], "fix": "Map the record to a valid cost centre and restate the affected postings.", "affected": "EK00217", "blast_radius": 1.05, "impact": 72, "downstream": ["sap_gl_posting", "budget_line", "cost_allocation", "headcount_report", "management_report", "statutory_filing", "accrual_ledger", "audit_trail"]}, {"rule": "R5_ROLE_MISMATCH", "key": "EK00105", "title": "HR and Learning disagree on the role code", "detail": "Core HR holds CABIN-PUR, the learning system holds CABIN-CREW — so certification is being assigned against the wrong role.", "systems": "Core HR EK00105 / LMS CABIN-CREW", "severity": 70, "confidence": 0.97, "method": "name_fuzzy", "evidence": ["HR role CABIN-PUR", "LMS role CABIN-CREW", "certificate expires 2026-12-31"], "fix": "Align the role code and re-verify the certificate against the correct role.", "affected": "EK00105", "blast_radius": 1.0, "impact": 68, "downstream": ["lms_enrolment", "certification_record", "crew_roster", "audit_trail", "headcount_report"]}], "metrics": {"planted": 5, "caught": 5, "missed": 0, "false_positives": 0, "recall_pct": 100.0}};
+const state = { selected: 0, staged: {}, log: [] };
+
+function esc(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function recompute(S,C,B){ return Math.min(100, Math.floor(S*C*B + 0.5 - 1e-9)); }
+
+function renderMetrics(){
+  const m = DATA.metrics;
+  const checks = DATA.findings.filter(f => recompute(f.severity,f.confidence,f.blast_radius) === f.impact).length;
+  document.getElementById('metrics').innerHTML = [
+    `<div class="chip ok"><b>${m.caught}/${m.planted}</b>planted defects recovered</div>`,
+    `<div class="chip ok"><b>${m.false_positives}</b>false positives</div>`,
+    `<div class="chip"><b>${m.recall_pct}%</b>recall</div>`,
+    `<div class="chip"><b>${DATA.findings.length}</b>findings ranked</div>`
+  ].join('');
+  document.getElementById('selfcheck').textContent = `self-check: ${checks}/${DATA.findings.length} scores reproduce`;
+  document.getElementById('dsline').textContent = `${DATA.dataset} · engine run ${DATA.generated}`;
+}
+
+function renderQueue(){
+  document.getElementById('queue').innerHTML = DATA.findings.map((f,i) => `
+    <div class="card ${i===state.selected?'active':''} ${state.staged[f.key]?'staged':''}" onclick="select(${i})">
+      <div class="crow"><div class="score">${f.impact}</div><div class="csys">${esc(f.method)}</div></div>
+      <div class="ctitle">${esc(f.title)}</div>
+      <div class="csys">${esc(f.systems)}</div>
+    </div>`).join('');
+}
+
+function select(i){ state.selected = i; renderQueue(); renderDetail(); }
+
+function renderDetail(){
+  const f = DATA.findings[state.selected];
+  const staged = !!state.staged[f.key];
+  const calc = recompute(f.severity,f.confidence,f.blast_radius);
+  document.getElementById('detail').innerHTML = `
+    <div class="dhead">
+      <div class="big">${f.impact}</div>
+      <div class="dt">
+        <h2>${esc(f.title)}</h2>
+        <p>${esc(f.systems)} · ${esc(f.rule)}</p>
+      </div>
+    </div>
+
+    <h3>WHAT IS WRONG</h3>
+    <p class="body">${esc(f.detail)}</p>
+
+    <h3>EVIDENCE FROM THE SOURCE RECORDS</h3>
+    <ul class="ev">${f.evidence.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
+
+    <h3>HOW THE IDENTITY WAS ESTABLISHED</h3>
+    <div class="pills">
+      <div class="pill">method: <b>${esc(f.method)}</b></div>
+      <div class="pill">confidence: <b>${f.confidence.toFixed(2)}</b></div>
+      <div class="pill">severity base: <b>${f.severity}</b></div>
+      <div class="pill">blast radius: <b>${f.blast_radius.toFixed(2)}</b></div>
+    </div>
+
+    <h3>BLAST RADIUS — ${f.downstream.length} DOWNSTREAM OBJECTS IF YOU CHANGE THIS</h3>
+    <div class="chain">
+      ${f.downstream.map((d,i)=>`<div class="node">${esc(d)}</div>` + (i<f.downstream.length-1?'<span class="arrow">→</span>':'')).join('')}
+    </div>
+
+    <h3>SUGGESTED CORRECTION</h3>
+    <div class="fix">${esc(f.fix)}</div>
+
+    <h3>RECOMPUTE THE SCORE BY HAND</h3>
+    <div class="calc">
+      <div><label>SEVERITY</label><input id="inS" type="number" value="${f.severity}" oninput="recalc()"></div>
+      <div><label>CONFIDENCE</label><input id="inC" type="number" step="0.01" value="${f.confidence.toFixed(2)}" oninput="recalc()"></div>
+      <div><label>BLAST RADIUS</label><input id="inB" type="number" step="0.01" value="${f.blast_radius.toFixed(2)}" oninput="recalc()"></div>
+      <div class="calcout">= <span id="out">${calc}</span></div>
+    </div>
+    <p class="formula">Impact = min(100, round(Severity × Confidence × BlastRadius)). Change any input and the number moves exactly as the engine's did.</p>
+
+    <div class="actions">
+      <button onclick="approve('${f.key}')" ${staged?'disabled':''}>${staged?'Staged — awaiting write':'Stage correction for approval'}</button>
+      <button class="ghost" onclick="select(0)">Reset view</button>
+      <span class="csys" id="msg">${staged?'Staged only. Nothing was written to a source system.':''}</span>
+    </div>
+
+    <div class="audit">
+      <h3>APPROVAL LOG</h3>
+      <div class="log" id="log"></div>
+    </div>`;
+  renderLog();
+}
+
+function recalc(){
+  const S=+document.getElementById('inS').value, C=+document.getElementById('inC').value, B=+document.getElementById('inB').value;
+  document.getElementById('out').textContent = recompute(S,C,B);
+}
+
+function approve(key){
+  const f = DATA.findings.find(x=>x.key===key);
+  state.staged[key] = true;
+  const t = new Date().toLocaleTimeString();
+  state.log.unshift(`${t} — ${key} staged · impact ${f.impact} · approved by steward (demo) · no write issued`);
+  renderQueue(); renderDetail();
+}
+
+function renderLog(){
+  const el = document.getElementById('log');
+  if(!el) return;
+  el.innerHTML = state.log.length
+    ? state.log.map(l=>`<div><b>STAGED</b> · ${esc(l)}</div>`).join('')
+    : '<div>No approvals yet. Nothing is applied without one.</div>';
+}
+
+renderMetrics(); renderQueue(); renderDetail();
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+{
+  "generated": "2026-12-01",
+  "dataset": "synthetic demo dataset (Hede), 5 employees, 5 planted defects",
+  "counts": {
+    "employees": 5,
+    "payroll_rows": 6,
+    "badges": 5,
+    "lms": 5
+  },
+  "findings": [
+    {
+      "rule": "R2_BADGE_ACTIVE_LEAVER",
+      "key": "BDG-805",
+      "title": "Terminated employee holds an active access pass",
+      "detail": "Aisha Rahman left on 2026-03-14, yet BDG-805 is Active at HQ-DATA-CENTRE and last swiped on 2026-11-28.",
+      "systems": "Core HR EK00105 / Badge BDG-805",
+      "severity": 100,
+      "confidence": 0.99,
+      "method": "exact_id",
+      "evidence": [
+        "swipe after termination: 2026-11-28 > 2026-03-14"
+      ],
+      "fix": "Revoke the pass and open an access review for the site.",
+      "affected": "EK00105",
+      "blast_radius": 1.0,
+      "impact": 99,
+      "downstream": [
+        "badge_access",
+        "acs_controller",
+        "security_log",
+        "identity_registry",
+        "audit_trail"
+      ]
+    },
+    {
+      "rule": "R1_PAYROLL_ACTIVE_LEAVER",
+      "key": "PAY-9905",
+      "title": "Leaver is still active in payroll",
+      "detail": "Aisha Rahman was terminated on 2026-03-14, but PAY-9905 is Active and still drawing AED 18500 a month.",
+      "systems": "Core HR EK00105 / Payroll PAY-9905",
+      "severity": 95,
+      "confidence": 0.99,
+      "method": "exact_id",
+      "evidence": [
+        "exact normalised name match ('aisha rahman')",
+        "cost centre agrees (CC-OPS-12)",
+        "last paid 2026-11-25"
+      ],
+      "fix": "End the pay line and reconcile the WPS filing for the affected months.",
+      "affected": "EK00105",
+      "blast_radius": 1.04,
+      "impact": 98,
+      "downstream": [
+        "pay_line",
+        "sap_gl_posting",
+        "wps_filing",
+        "cost_allocation",
+        "headcount_report",
+        "accrual_ledger",
+        "bank_file"
+      ]
+    },
+    {
+      "rule": "R3_ORPHAN_PAYEE",
+      "key": "PAY-9999",
+      "title": "Payee exists in payroll but not in Core HR",
+      "detail": "PAY-9999 ('Rahman, A.') pays AED 9200 to an active IBAN, with no matching Core HR record.",
+      "systems": "Payroll PAY-9999 / Core HR (absent)",
+      "severity": 95,
+      "confidence": 0.9,
+      "method": "name_only",
+      "evidence": [
+        "no exact or partial identity match in Core HR",
+        "IBAN AE070331\u20269999 active"
+      ],
+      "fix": "Hold the payment and open an investigation into payee ownership.",
+      "affected": "PAY-9999",
+      "blast_radius": 1.0,
+      "impact": 85,
+      "downstream": [
+        "pay_line",
+        "iban_registry",
+        "sap_gl_posting",
+        "wps_filing",
+        "audit_trail"
+      ]
+    },
+    {
+      "rule": "R4_INVALID_COST_CENTRE",
+      "key": "CC-ENG-99_INVALID",
+      "title": "Cost centre is not in the Finance dictionary",
+      "detail": "'CC-ENG-99_INVALID' is flagged invalid, so the posting for PAY-4412 fails general-ledger allocation and the cost lands unallocated.",
+      "systems": "Finance dictionary / Payroll PAY-4412",
+      "severity": 70,
+      "confidence": 0.98,
+      "method": "name_dob",
+      "evidence": [
+        "finance dictionary marks CC-ENG-99_INVALID invalid",
+        "still used by PAY-4412"
+      ],
+      "fix": "Map the record to a valid cost centre and restate the affected postings.",
+      "affected": "EK00217",
+      "blast_radius": 1.05,
+      "impact": 72,
+      "downstream": [
+        "sap_gl_posting",
+        "budget_line",
+        "cost_allocation",
+        "headcount_report",
+        "management_report",
+        "statutory_filing",
+        "accrual_ledger",
+        "audit_trail"
+      ]
+    },
+    {
+      "rule": "R5_ROLE_MISMATCH",
+      "key": "EK00105",
+      "title": "HR and Learning disagree on the role code",
+      "detail": "Core HR holds CABIN-PUR, the learning system holds CABIN-CREW \u2014 so certification is being assigned against the wrong role.",
+      "systems": "Core HR EK00105 / LMS CABIN-CREW",
+      "severity": 70,
+      "confidence": 0.97,
+      "method": "name_fuzzy",
+      "evidence": [
+        "HR role CABIN-PUR",
+        "LMS role CABIN-CREW",
+        "certificate expires 2026-12-31"
+      ],
+      "fix": "Align the role code and re-verify the certificate against the correct role.",
+      "affected": "EK00105",
+      "blast_radius": 1.0,
+      "impact": 68,
+      "downstream": [
+        "lms_enrolment",
+        "certification_record",
+        "crew_roster",
+        "audit_trail",
+        "headcount_report"
+      ]
+    }
+  ],
+  "metrics": {
+    "planted": 5,
+    "caught": 5,
+    "missed": 0,
+    "false_positives": 0,
+    "recall_pct": 100.0
+  }
+}

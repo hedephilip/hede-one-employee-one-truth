@@ -1,0 +1,6 @@
+employee_id,full_name,status,terminated_on,cost_centre,job_code,dob,national_id
+EK00105,Aisha Rahman,Terminated,2026-03-14,CC-OPS-12,CABIN-PUR,1990-05-02,784-1990-5512345-1
+EK00217,Daniel Okoro,Active,,CC-ENG-99_INVALID,ENG-SITE,1988-11-19,784-1988-2233445-7
+EK00344,Priya Nair,Active,,CC-CRG-04,SKY-CRG,1992-07-08,784-1992-7788990-3
+EK00412,Omar Al Mansoori,Active,,CC-IT-01,IT-OPS,1985-02-23,784-1985-1122334-9
+EK00488,Lucia Ferreira,Active,,CC-FIN-02,FIN-CTRL,1994-09-30,784-1994-4455667-2
