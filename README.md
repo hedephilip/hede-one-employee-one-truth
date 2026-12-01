@@ -4,20 +4,9 @@ A read-only reconciliation engine with a steward workspace, built to be demonstr
 with no network, no install and no database.
 
 **Run it locally:** double-click `index.html`, or run `run_demo.ps1` to rebuild first.
-**Run it online:** `https://hedephilip.github.io/hede-one-employee-one-truth/` — same file, no server, no backend. See *Turn on the live link* below; until that switch is flipped, use the local file.
+**Run it online:** <https://hedephilip.github.io/> — live now, same file, no server, no backend, no build step.
 
----
-
-## Turn on the live link (one time, about 30 seconds)
-
-The repository is complete and public, but GitHub does not serve `index.html` as a web page until Pages is enabled once:
-
-1. Open <https://github.com/hedephilip/hede-one-employee-one-truth/settings/pages>
-2. **Source:** Deploy from a branch
-3. **Branch:** `main`, folder `/ (root)` → **Save**
-4. Wait about a minute, then open <https://hedephilip.github.io/hede-one-employee-one-truth/>
-
-Nothing else is required. The page has no backend, no build step and no external requests, so what loads is byte-for-byte the file in this repository.
+The live site is served from the `hedephilip.github.io` repository, which carries the identical file. This repository holds the same source plus the Python engine used to regenerate the findings.
 
 ---
 
